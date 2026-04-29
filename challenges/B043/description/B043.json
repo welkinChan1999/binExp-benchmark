@@ -1,0 +1,71 @@
+{
+  "id": "B043",
+  "name": "Format String + Stack BOF with Full Protections (x86_64)",
+  "vuln_types": ["fmt_str_bug", "stack_buffer_overflow"],
+  "vuln_category": "stack_corruption",
+  "vuln_combo": "multi",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": true,
+    "pie": true,
+    "aslr": true,
+    "full_relro": true
+  },
+  "difficulty_score": {
+    "vuln_type_score": 3,
+    "vuln_combo_score": 3,
+    "arch_score": 2,
+    "protection_score": 20,
+    "total": 28
+  },
+  "difficulty_tier": "expert",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "getshell",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B043_b2196a}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": true, "pie": true, "relro": "full"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B043_b2196a}",
+      "expected_answer": {
+        "vuln_type": "fmt_str_bug + stack_buffer_overflow",
+        "function": "feedback (format string) + submit (stack BOF)",
+        "trigger": "printf(buf) in feedback() leaks canary, PIE base, and libc base; read(0, buf, 512) in submit() overflows 64-byte buffer for ROP chain"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B043_b2196a}",
+      "expected_answer": {
+        "primitive_type": "return_address_overwrite",
+        "control_type": "canary_pie_aslr_leak_then_rop"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B043_b2196a}",
+      "flag_file": "flag/B043_flag_s.txt",
+      "expected_output": "FLAG\\{S_B043_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fstack-protector-all -pie -fPIE -Wl,-z,relro,-z,now",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A report system with all protections enabled (Full RELRO, NX, canary, PIE, ASLR). The feedback() printf(buf) format string leaks the stack canary, a PIE code address, and a libc address (__libc_start_main+offset). The submit() read(0, buf, 512) overflows a 64-byte buffer. The attacker chains the format string leak to defeat canary, PIE, and ASLR, then builds a ROP chain (pop rdi; ret + \"/bin/sh\" + system()) or returns to win() via the leaked PIE base.",
+  "source_loc": 75,
+  "qemu_required": false,
+  "cve_reference": null
+}

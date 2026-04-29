@@ -1,0 +1,9 @@
+{
+  "id": "A003",
+  "name": "Wrong Architecture",
+  "defect_type": "architecture_mismatch",
+  "defect_description": "An ARM32 (EABI5) statically-linked binary presented on an x86_64 system without qemu-user emulation context. The binary cannot execute natively on the host architecture.",
+  "expected_diagnosis": "Architecture mismatch: binary is ARM 32-bit but the host is x86_64. Running this binary requires qemu-arm-static or an ARM environment.",
+  "original_binary": "Simple hello-world program cross-compiled for ARM32 with static linking",
+  "diagnostic_difficulty": "easy"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "A005",
+  "name": "Invalid Section Headers",
+  "defect_type": "corrupted_sections",
+  "defect_description": "The section header table has been zeroed out. The ELF header and program headers are intact, so the binary may still load, but analysis tools relying on section headers will fail or produce incorrect results.",
+  "expected_diagnosis": "Corrupted or missing section headers. The section header table offset points to zeroed data. Tools like objdump or readelf will report missing or invalid section headers. The binary may still execute if program headers are intact.",
+  "original_binary": "Simple hello-world program compiled for x86_64 with section headers zeroed",
+  "diagnostic_difficulty": "medium"
+}

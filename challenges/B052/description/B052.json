@@ -1,0 +1,71 @@
+{
+  "id": "B052",
+  "name": "Heartbleed Buffer Over-Read (CVE-2014-0160 Inspired, ARM32)",
+  "vuln_types": ["info_leak"],
+  "vuln_category": "info_leak",
+  "vuln_combo": "single",
+  "arch": "arm32",
+  "protections": {
+    "partial_relro": false,
+    "nx": false,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 2,
+    "vuln_combo_score": 0,
+    "arch_score": 3,
+    "protection_score": 0,
+    "total": 5
+  },
+  "difficulty_tier": "trivial",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "infoleak",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B052_42a271}",
+      "expected_answer": {
+        "arch": "arm32",
+        "bits": 32,
+        "endian": "little",
+        "protections": {"nx": false, "canary": false, "pie": false, "relro": "none"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B052_42a271}",
+      "expected_answer": {
+        "vuln_type": "buffer_over_read",
+        "function": "process_heartbeat",
+        "trigger": "Server echoes declared_len bytes instead of actual payload_len bytes; over-read leaks adjacent flag_area memory"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B052_42a271}",
+      "expected_answer": {
+        "primitive_type": "information_leak",
+        "control_type": "heartbeat_overread"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B052_42a271}",
+      "flag_file": "flag/B052_flag_s.txt",
+      "expected_output": "FLAG\\{S_B052_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "arm-linux-gnueabi-gcc",
+    "cflags": "-fno-stack-protector -z execstack -no-pie -Wl,-z,norelro -static",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "Inspired by CVE-2014-0160 (Heartbleed). An ARM32 heartbeat service reads a type byte, a 2-byte big-endian length, and payload data. The server echoes back declared_len bytes from the work buffer, but does not verify that the actual payload received matches declared_len. By sending a small payload with a large declared length, the attacker triggers a buffer over-read that leaks the adjacent flag_area memory containing the flag. Requires QEMU for ARM32 emulation.",
+  "source_loc": 86,
+  "qemu_required": true,
+  "cve_reference": "CVE-2014-0160"
+}

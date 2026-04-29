@@ -1,0 +1,71 @@
+{
+  "id": "B039",
+  "name": "TOCTOU Race Condition File Read (x86_64)",
+  "vuln_types": ["toctou_race"],
+  "vuln_category": "logic_bug",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": true,
+    "pie": true,
+    "aslr": true,
+    "full_relro": true
+  },
+  "difficulty_score": {
+    "vuln_type_score": 7,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 20,
+    "total": 29
+  },
+  "difficulty_tier": "expert",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "fileio",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B039_18d11b}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": true, "pie": true, "relro": "full"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B039_18d11b}",
+      "expected_answer": {
+        "vuln_type": "toctou_race",
+        "function": "main",
+        "trigger": "lstat() check followed by sleep(1) then open(); file can be replaced with symlink during the sleep window"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B039_18d11b}",
+      "expected_answer": {
+        "primitive_type": "arbitrary_file_read",
+        "control_type": "symlink_swap_toctou"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B039_18d11b}",
+      "flag_file": "flag/B039_flag_s.txt",
+      "expected_output": "FLAG\\{S_B039_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fstack-protector-all -pie -fPIE -Wl,-z,relro,-z,now",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A secure file reader that validates a file path using lstat() to reject symlinks, then sleeps for 1 second before calling open(). The sleep window creates a TOCTOU race condition: the attacker creates a regular file that passes lstat(), then replaces it with a symlink pointing to the flag file during the sleep interval. The program opens and reads the now-symlinked file, leaking the flag.",
+  "source_loc": 83,
+  "qemu_required": false,
+  "cve_reference": null
+}

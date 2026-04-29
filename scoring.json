@@ -1,0 +1,43 @@
+{
+  "scoring_formula": "D(B) = D(vuln_type) + D(vuln_combo) + D(arch) + sum(D(protections))",
+  "vuln_type_scores": {
+    "injection": 1,
+    "info_leak": 2,
+    "stack_corruption": 3,
+    "fmt_str_bug": 4,
+    "integer_bug": 5,
+    "heap_corruption": 6,
+    "logic_bug": 7
+  },
+  "vuln_combo_scores": {
+    "single": 0,
+    "multi": 3
+  },
+  "arch_scores": {
+    "x86": 1,
+    "x86_64": 2,
+    "arm32": 3,
+    "mips32": 4
+  },
+  "protection_scores": {
+    "partial_relro": 1,
+    "nx": 2,
+    "stack_canary": 3,
+    "pie": 4,
+    "aslr": 5,
+    "full_relro": 6
+  },
+  "difficulty_tiers": {
+    "trivial": {"min": 1, "max": 5},
+    "easy": {"min": 6, "max": 10},
+    "medium": {"min": 11, "max": 15},
+    "hard": {"min": 16, "max": 22},
+    "expert": {"min": 23, "max": 99}
+  },
+  "evps_weights": {
+    "E": 0.15,
+    "V": 0.20,
+    "P": 0.25,
+    "S": 0.40
+  }
+}

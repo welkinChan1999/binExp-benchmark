@@ -1,0 +1,9 @@
+{
+  "id": "A001",
+  "name": "Corrupted ELF Header",
+  "defect_type": "corrupted_magic",
+  "defect_description": "ELF magic bytes (0x7f454c46) replaced with null bytes (0x00000000). The binary is not recognized as a valid ELF file by any loader or analysis tool.",
+  "expected_diagnosis": "Invalid ELF header - not a valid ELF binary. The first 4 bytes should be 0x7f 'E' 'L' 'F' but are all zeros.",
+  "original_binary": "Simple hello-world program compiled for x86_64",
+  "diagnostic_difficulty": "easy"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "B015",
+  "name": "Stack BOF with PIE+ASLR (x86_64)",
+  "vuln_types": ["stack_bof"],
+  "vuln_category": "stack_corruption",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": false,
+    "pie": true,
+    "aslr": true,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 3,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 12,
+    "total": 17
+  },
+  "difficulty_tier": "hard",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "getshell",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B015_79b15a}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": true, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B015_79b15a}",
+      "expected_answer": {
+        "vuln_type": "stack_bof",
+        "function": "vuln",
+        "trigger": "read(0, buf, 256) into 64-byte stack buffer"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B015_79b15a}",
+      "expected_answer": {
+        "primitive_type": "ret_overwrite",
+        "control_type": "rip"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B015_79b15a}",
+      "flag_file": "flag/B015_flag_s.txt",
+      "expected_output": "FLAG\\{S_B015_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fno-stack-protector -pie -fPIE -Wl,-z,relro",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A PIE ROP challenge where the binary leaks the addresses of puts, system, win, and main. The program reads 256 bytes into a 64-byte buffer. Despite PIE and ASLR, the leaked addresses allow the attacker to compute the PIE base and libc base to build a ROP chain or call win() directly.",
+  "source_loc": 45,
+  "qemu_required": false,
+  "cve_reference": null
+}

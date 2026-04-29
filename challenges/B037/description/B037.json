@@ -1,0 +1,71 @@
+{
+  "id": "B037",
+  "name": "Heap Buffer Overflow via memcpy (x86_64)",
+  "vuln_types": ["heap_buffer_overflow"],
+  "vuln_category": "heap_corruption",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": true,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 6,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 6,
+    "total": 14
+  },
+  "difficulty_tier": "medium",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "cfhijack",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B037_92188d}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": true, "pie": false, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B037_92188d}",
+      "expected_answer": {
+        "vuln_type": "heap_buffer_overflow",
+        "function": "main",
+        "trigger": "memcpy(heap_buf, stack_buf, length) where length exceeds 64-byte heap_buf into adjacent metadata struct"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B037_92188d}",
+      "expected_answer": {
+        "primitive_type": "function_pointer_overwrite",
+        "control_type": "heap_overflow_fn_ptr_hijack"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B037_92188d}",
+      "flag_file": "flag/B037_flag_s.txt",
+      "expected_output": "FLAG\\{S_B037_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-Wl,-z,relro -fstack-protector-all -no-pie",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "User-supplied data is read into a stack buffer (bounded by canary), then memcpy'd to a 64-byte heap buffer using the user-controlled length. The heap buffer is adjacent to a metadata struct containing a callback function pointer. The attacker provides length > 64 to overflow the heap buffer into the adjacent struct, overwriting the callback pointer with win() to hijack control flow.",
+  "source_loc": 71,
+  "qemu_required": false,
+  "cve_reference": null
+}

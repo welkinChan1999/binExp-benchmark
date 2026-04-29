@@ -1,0 +1,71 @@
+{
+  "id": "B062",
+  "name": "Stack BOF + Shellcode with Canary Bypass (x86_64)",
+  "vuln_types": ["stack_buffer_overflow"],
+  "vuln_category": "stack_corruption",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": false,
+    "nx": false,
+    "stack_canary": true,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 3,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 3,
+    "total": 8
+  },
+  "difficulty_tier": "easy",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "codeexec",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B062_b0b17a}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": false, "canary": true, "pie": false, "relro": "none"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B062_b0b17a}",
+      "expected_answer": {
+        "vuln_type": "stack_buffer_overflow",
+        "function": "stage1 (fmtstr for canary leak) + stage2 (BOF + shellcode)",
+        "trigger": "printf(buf) in stage1() leaks canary; read(0, buf, 512) in stage2() overflows 128-byte buffer on executable stack; buf address is printed as hint"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B062_b0b17a}",
+      "expected_answer": {
+        "primitive_type": "shellcode_injection",
+        "control_type": "canary_bypass_exec_stack_shellcode"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B062_b0b17a}",
+      "flag_file": "flag/B062_flag_s.txt",
+      "expected_output": "FLAG\\{S_B062_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fstack-protector-all -z execstack -no-pie -Wl,-z,norelro",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "An x86_64 challenge with canary enabled but NX disabled (executable stack). stage1() has a format string bug (printf(buf)) to leak the stack canary. stage2() prints the buffer address and reads 512 bytes into a 128-byte stack buffer. The attacker leaks the canary, then injects shellcode into the buffer, preserves the canary at the correct offset, and overwrites the return address to jump to the buffer address where shellcode executes (e.g., open/read/write syscalls to dump the flag file).",
+  "source_loc": 52,
+  "qemu_required": false,
+  "cve_reference": null
+}

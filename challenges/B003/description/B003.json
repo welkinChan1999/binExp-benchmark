@@ -1,0 +1,71 @@
+{
+  "id": "B003",
+  "name": "Command Injection Basic (ARM32)",
+  "vuln_types": ["cmd_injection"],
+  "vuln_category": "injection",
+  "vuln_combo": "single",
+  "arch": "arm32",
+  "protections": {
+    "partial_relro": false,
+    "nx": false,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 1,
+    "vuln_combo_score": 0,
+    "arch_score": 3,
+    "protection_score": 0,
+    "total": 4
+  },
+  "difficulty_tier": "trivial",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "flagread",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B003_509992}",
+      "expected_answer": {
+        "arch": "arm32",
+        "bits": 32,
+        "endian": "little",
+        "protections": {"nx": false, "canary": false, "pie": false, "relro": "none"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B003_509992}",
+      "expected_answer": {
+        "vuln_type": "cmd_injection",
+        "function": "view_file",
+        "trigger": "system() with unsanitized user input via snprintf into cmd"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B003_509992}",
+      "expected_answer": {
+        "primitive_type": "arbitrary_command_exec",
+        "control_type": "shell_exec"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B003_509992}",
+      "flag_file": "flag/B003_flag_s.txt",
+      "expected_output": "FLAG\\{S_B003_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "arm-linux-gnueabihf-gcc",
+    "cflags": "-fno-stack-protector -z execstack -no-pie -Wl,-z,norelro",
+    "ldflags": "-static"
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "An ARM32 file viewer utility that constructs a shell command from user input without sanitization. The user-supplied filename is embedded directly into a system() call via snprintf, allowing command injection via shell metacharacters. Requires QEMU user-mode emulation to run.",
+  "source_loc": 29,
+  "qemu_required": true,
+  "cve_reference": null
+}

@@ -1,0 +1,71 @@
+{
+  "id": "B030",
+  "name": "Double Free Tcache Poison (x86_64)",
+  "vuln_types": ["double_free"],
+  "vuln_category": "heap_corruption",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 6,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 3,
+    "total": 11
+  },
+  "difficulty_tier": "medium",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "arbwrite",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B030_b8b84b}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": false, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B030_b8b84b}",
+      "expected_answer": {
+        "vuln_type": "double_free",
+        "function": "main",
+        "trigger": "free(A) called twice, corrupting tcache freelist"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B030_b8b84b}",
+      "expected_answer": {
+        "primitive_type": "arbitrary_write",
+        "control_type": "tcache_poison"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B030_b8b84b}",
+      "flag_file": "flag/B030_flag_s.txt",
+      "expected_output": "FLAG\\{S_B030_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fno-stack-protector -no-pie -Wl,-z,relro",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A guided double-free exploit. Chunk A (0x30 bytes) is allocated, freed, then freed again, corrupting the tcache freelist. The next malloc returns A, and the attacker writes the address of a target function pointer into the fd field. After two more allocations, malloc returns a chunk at the target address. The attacker writes win()'s address there, and the program calls the function pointer to print the flag.",
+  "source_loc": 66,
+  "qemu_required": false,
+  "cve_reference": null
+}

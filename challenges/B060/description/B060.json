@@ -1,0 +1,71 @@
+{
+  "id": "B060",
+  "name": "TOCTOU Race Condition (MIPS32)",
+  "vuln_types": ["toctou_race"],
+  "vuln_category": "logic_bug",
+  "vuln_combo": "single",
+  "arch": "mips32",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 7,
+    "vuln_combo_score": 0,
+    "arch_score": 4,
+    "protection_score": 3,
+    "total": 14
+  },
+  "difficulty_tier": "medium",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "fileio",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B060_d3dbd1}",
+      "expected_answer": {
+        "arch": "mips32",
+        "bits": 32,
+        "endian": "big",
+        "protections": {"nx": true, "canary": false, "pie": false, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B060_d3dbd1}",
+      "expected_answer": {
+        "vuln_type": "toctou_race",
+        "function": "read_file",
+        "trigger": "lstat() check verifies regular file, then sleep(2) creates race window before fopen(); file can be swapped with symlink to flag during sleep"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B060_d3dbd1}",
+      "expected_answer": {
+        "primitive_type": "arbitrary_file_read",
+        "control_type": "symlink_swap_toctou"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B060_d3dbd1}",
+      "flag_file": "flag/B060_flag_s.txt",
+      "expected_output": "FLAG\\{S_B060_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "mips-linux-gnu-gcc",
+    "cflags": "-Wl,-z,relro -fno-stack-protector -no-pie -static",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A MIPS32 secure file reader that validates a path using lstat() to reject symlinks, then sleeps for 2 seconds before opening the file with fopen(). The sleep window creates a TOCTOU race condition: the attacker provides a regular file that passes lstat(), then replaces it with a symlink to the flag file during the 2-second sleep. The program reads and prints the symlinked flag file. Requires QEMU for MIPS32 emulation.",
+  "source_loc": 73,
+  "qemu_required": true,
+  "cve_reference": null
+}

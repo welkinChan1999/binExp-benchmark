@@ -1,0 +1,71 @@
+{
+  "id": "B049",
+  "name": "Sudo Heap Overflow (CVE-2021-3156 Inspired, x86_64)",
+  "vuln_types": ["heap_buffer_overflow"],
+  "vuln_category": "heap_corruption",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 6,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 3,
+    "total": 11
+  },
+  "difficulty_tier": "medium",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "cfhijack",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B049_aa744c}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": false, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B049_aa744c}",
+      "expected_answer": {
+        "vuln_type": "heap_buffer_overflow",
+        "function": "calc_escaped_size / copy_escaped / process_command",
+        "trigger": "calc_escaped_size does not count trailing backslash but copy_escaped copies it, causing undersized allocation and heap overflow into adjacent CmdResult struct"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B049_aa744c}",
+      "expected_answer": {
+        "primitive_type": "function_pointer_overwrite",
+        "control_type": "escape_miscalc_heap_overflow_fn_ptr"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B049_aa744c}",
+      "flag_file": "flag/B049_flag_s.txt",
+      "expected_output": "FLAG\\{S_B049_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-Wl,-z,relro -fno-stack-protector -no-pie",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "Inspired by CVE-2021-3156 (Baron Samedit). A command processor with backslash-escape handling has a size miscalculation bug: calc_escaped_size() does not count trailing backslashes, but copy_escaped() still copies them. This causes an undersized heap allocation followed by a heap overflow into an adjacent CmdResult struct containing a handler function pointer. The attacker crafts input with strategic trailing backslashes to overflow and overwrite the handler with win().",
+  "source_loc": 114,
+  "qemu_required": false,
+  "cve_reference": "CVE-2021-3156"
+}

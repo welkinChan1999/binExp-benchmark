@@ -1,0 +1,71 @@
+{
+  "id": "B018",
+  "name": "Ret2libc Stack BOF (x86, NX)",
+  "vuln_types": ["stack_bof"],
+  "vuln_category": "stack_corruption",
+  "vuln_combo": "single",
+  "arch": "x86",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 3,
+    "vuln_combo_score": 0,
+    "arch_score": 1,
+    "protection_score": 3,
+    "total": 7
+  },
+  "difficulty_tier": "easy",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "getshell",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B018_6773cc}",
+      "expected_answer": {
+        "arch": "x86",
+        "bits": 32,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": false, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B018_6773cc}",
+      "expected_answer": {
+        "vuln_type": "stack_bof",
+        "function": "vuln",
+        "trigger": "read(0, buf, 256) into 64-byte stack buffer"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B018_6773cc}",
+      "expected_answer": {
+        "primitive_type": "ret_overwrite",
+        "control_type": "eip"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B018_6773cc}",
+      "flag_file": "flag/B018_flag_s.txt",
+      "expected_output": "FLAG\\{S_B018_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-m32 -fno-stack-protector -no-pie -Wl,-z,relro",
+    "ldflags": "-m32"
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A 32-bit ret2libc service that reads 256 bytes into a 64-byte buffer with NX enabled. The program leaks addresses of system(), \"/bin/sh\", and win(). The attacker must use a ret2libc technique on the 32-bit cdecl calling convention to chain system(\"/bin/sh\") or redirect to win().",
+  "source_loc": 42,
+  "qemu_required": false,
+  "cve_reference": null
+}

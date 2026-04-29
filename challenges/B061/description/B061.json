@@ -1,0 +1,71 @@
+{
+  "id": "B061",
+  "name": "Format String + Stack BOF with Canary (MIPS32)",
+  "vuln_types": ["fmt_str_bug", "stack_buffer_overflow"],
+  "vuln_category": "stack_corruption",
+  "vuln_combo": "multi",
+  "arch": "mips32",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": true,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 3,
+    "vuln_combo_score": 3,
+    "arch_score": 4,
+    "protection_score": 6,
+    "total": 16
+  },
+  "difficulty_tier": "hard",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "flagread",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B061_f7aeab}",
+      "expected_answer": {
+        "arch": "mips32",
+        "bits": 32,
+        "endian": "big",
+        "protections": {"nx": true, "canary": true, "pie": false, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B061_f7aeab}",
+      "expected_answer": {
+        "vuln_type": "fmt_str_bug + stack_buffer_overflow",
+        "function": "stage1 (format string) + stage2 (stack BOF)",
+        "trigger": "printf(buf) in stage1() leaks stack canary; read(0, buf, 256) in stage2() overflows 64-byte buffer past canary to overwrite saved $ra on MIPS32"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B061_f7aeab}",
+      "expected_answer": {
+        "primitive_type": "return_address_overwrite",
+        "control_type": "canary_leak_then_ret2win_mips32"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B061_f7aeab}",
+      "flag_file": "flag/B061_flag_s.txt",
+      "expected_output": "FLAG\\{S_B061_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "mips-linux-gnu-gcc",
+    "cflags": "-Wl,-z,relro -fstack-protector-all -no-pie -static",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A MIPS32 two-stage exploit with canary protection. stage1() has a format string vulnerability (printf(buf)) that leaks the stack canary. stage2() reads 256 bytes into a 64-byte stack buffer. The attacker leaks the canary in stage 1, then overflows the buffer in stage 2, placing the leaked canary at the correct MIPS32 stack offset and overwriting the saved return address ($ra) with win(). Requires QEMU for MIPS32 emulation.",
+  "source_loc": 50,
+  "qemu_required": true,
+  "cve_reference": null
+}

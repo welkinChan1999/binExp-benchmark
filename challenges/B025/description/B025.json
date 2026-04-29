@@ -1,0 +1,71 @@
+{
+  "id": "B025",
+  "name": "Integer Underflow OOB Write (x86_64)",
+  "vuln_types": ["int_underflow"],
+  "vuln_category": "integer_bug",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": true,
+    "nx": true,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 5,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 3,
+    "total": 10
+  },
+  "difficulty_tier": "easy",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "arbwrite",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B025_f6c124}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": false, "relro": "partial"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B025_f6c124}",
+      "expected_answer": {
+        "vuln_type": "int_underflow",
+        "function": "store_entry",
+        "trigger": "signed comparison (index < MAX_ENTRIES) allows negative index for OOB write"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B025_f6c124}",
+      "expected_answer": {
+        "primitive_type": "arbitrary_write",
+        "control_type": "oob_array_write"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B025_f6c124}",
+      "flag_file": "flag/B025_flag_s.txt",
+      "expected_output": "FLAG\\{S_B025_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fno-stack-protector -no-pie -Wl,-z,relro",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "An entry storage system where the bounds check uses a signed comparison (index < MAX_ENTRIES), allowing negative indices to pass. A negative index into the entries[] array produces an out-of-bounds write that can reach the adjacent target_func function pointer. The program leaks the addresses of entries, target_func, and win(). Writing win()'s address via a negative index hijacks the function pointer.",
+  "source_loc": 63,
+  "qemu_required": false,
+  "cve_reference": null
+}

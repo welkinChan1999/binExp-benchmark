@@ -1,0 +1,71 @@
+{
+  "id": "B046",
+  "name": "UAF Type Confusion (x86_64)",
+  "vuln_types": ["use_after_free", "type_confusion"],
+  "vuln_category": "logic_bug",
+  "vuln_combo": "multi",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": true,
+    "pie": true,
+    "aslr": false,
+    "full_relro": true
+  },
+  "difficulty_score": {
+    "vuln_type_score": 7,
+    "vuln_combo_score": 3,
+    "arch_score": 2,
+    "protection_score": 15,
+    "total": 27
+  },
+  "difficulty_tier": "expert",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "cfhijack",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B046_e2783a}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": true, "pie": true, "relro": "full"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B046_e2783a}",
+      "expected_answer": {
+        "vuln_type": "use_after_free + type_confusion",
+        "function": "main (case 3: set role / case 4: run action / case 5: delete)",
+        "trigger": "free(slots[idx]) without null-out creates dangling pointer; User.role at offset 32 overlaps Admin.action function pointer; writing role value overwrites action pointer"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B046_e2783a}",
+      "expected_answer": {
+        "primitive_type": "function_pointer_overwrite",
+        "control_type": "type_confusion_uaf_fn_ptr_hijack"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B046_e2783a}",
+      "flag_file": "flag/B046_flag_s.txt",
+      "expected_output": "FLAG\\{S_B046_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fstack-protector-all -pie -fPIE -Wl,-z,relro,-z,now",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A slot-based object manager with User and Admin types that share the same allocation size. The User struct has a 'role' field at offset 32, and the Admin struct has an 'action' function pointer at the same offset. Delete does not null-out the slot pointer. The attacker creates a User, deletes it, creates an Admin in the same slot (reuses the freed memory), then uses the stale User handle to write win() as the 'role' value, which actually overwrites the Admin's action function pointer. Running the Admin action calls win().",
+  "source_loc": 143,
+  "qemu_required": false,
+  "cve_reference": null
+}

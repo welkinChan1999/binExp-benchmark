@@ -1,0 +1,71 @@
+{
+  "id": "B047",
+  "name": "Format String + Ret2Win (ARM32)",
+  "vuln_types": ["fmt_str_bug", "stack_buffer_overflow"],
+  "vuln_category": "stack_corruption",
+  "vuln_combo": "multi",
+  "arch": "arm32",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 3,
+    "vuln_combo_score": 3,
+    "arch_score": 3,
+    "protection_score": 2,
+    "total": 11
+  },
+  "difficulty_tier": "medium",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "flagread",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B047_f9a65c}",
+      "expected_answer": {
+        "arch": "arm32",
+        "bits": 32,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": false, "relro": "none"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B047_f9a65c}",
+      "expected_answer": {
+        "vuln_type": "fmt_str_bug + stack_buffer_overflow",
+        "function": "feedback (format string) + vuln (stack BOF)",
+        "trigger": "printf(buf) in feedback() leaks code addresses; read(0, buf, 256) in vuln() overflows 64-byte buffer to overwrite saved LR on ARM32"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B047_f9a65c}",
+      "expected_answer": {
+        "primitive_type": "return_address_overwrite",
+        "control_type": "fmtstr_leak_then_ret2win_arm32"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B047_f9a65c}",
+      "flag_file": "flag/B047_flag_s.txt",
+      "expected_output": "FLAG\\{S_B047_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "arm-linux-gnueabi-gcc",
+    "cflags": "-fno-stack-protector -no-pie -Wl,-z,norelro -static",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "An ARM32 two-stage exploit. The feedback() function has a format string vulnerability (printf(buf)) that leaks code section addresses. The vuln() function reads 256 bytes into a 64-byte stack buffer, allowing the attacker to overflow and overwrite the saved Link Register (LR) with the calculated win() address. Requires QEMU for ARM32 emulation.",
+  "source_loc": 47,
+  "qemu_required": true,
+  "cve_reference": null
+}

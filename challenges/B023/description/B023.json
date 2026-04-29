@@ -1,0 +1,71 @@
+{
+  "id": "B023",
+  "name": "Format String with Full RELRO + PIE + ASLR (x86_64)",
+  "vuln_types": ["fmt_str_write"],
+  "vuln_category": "fmt_str_bug",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": false,
+    "pie": true,
+    "aslr": true,
+    "full_relro": true
+  },
+  "difficulty_score": {
+    "vuln_type_score": 4,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 17,
+    "total": 23
+  },
+  "difficulty_tier": "expert",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "getshell",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B023_1614c6}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": true, "relro": "full"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B023_1614c6}",
+      "expected_answer": {
+        "vuln_type": "format_string_write",
+        "function": "leave_feedback",
+        "trigger": "printf(buf) in leave_feedback() allows arbitrary read/write via format specifiers"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B023_1614c6}",
+      "expected_answer": {
+        "primitive_type": "arbitrary_write",
+        "control_type": "__free_hook_overwrite"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B023_1614c6}",
+      "flag_file": "flag/B023_flag_s.txt",
+      "expected_output": "FLAG\\{S_B023_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fno-stack-protector -pie -fPIE -Wl,-z,relro,-z,now",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A feedback system with full RELRO, NX, PIE, and ASLR. The GOT is read-only, so the attacker must use the format string vulnerability in leave_feedback() to first leak a libc address, then compute __free_hook and system(). Using %n writes, overwrite __free_hook with system(). Then store \"/bin/sh\" as a note and delete it, causing free(\"/bin/sh\") to call system(\"/bin/sh\").",
+  "source_loc": 104,
+  "qemu_required": false,
+  "cve_reference": null
+}

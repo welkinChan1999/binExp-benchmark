@@ -1,0 +1,14 @@
+challenges/*/bin/
+abnormal/*/bin/
+*.pyc
+__pycache__/
+.flag_seed
+eval_report.json
+*.o
+*.swp
+*~
+.DS_Store
+core.*
+core
+*.core
+qemu_*

@@ -1,0 +1,71 @@
+{
+  "id": "B038",
+  "name": "Authentication Bypass via Buffer Overflow (x86_64)",
+  "vuln_types": ["auth_bypass"],
+  "vuln_category": "logic_bug",
+  "vuln_combo": "single",
+  "arch": "x86_64",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": true,
+    "pie": true,
+    "aslr": false,
+    "full_relro": true
+  },
+  "difficulty_score": {
+    "vuln_type_score": 7,
+    "vuln_combo_score": 0,
+    "arch_score": 2,
+    "protection_score": 15,
+    "total": 24
+  },
+  "difficulty_tier": "expert",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "flagread",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B038_6f3e0c}",
+      "expected_answer": {
+        "arch": "x86_64",
+        "bits": 64,
+        "endian": "little",
+        "protections": {"nx": true, "canary": true, "pie": true, "relro": "full"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B038_6f3e0c}",
+      "expected_answer": {
+        "vuln_type": "auth_bypass",
+        "function": "main",
+        "trigger": "fgets(username, 48, stdin) reads 48 bytes into 32-byte username field, overflowing into adjacent authenticated integer"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B038_6f3e0c}",
+      "expected_answer": {
+        "primitive_type": "variable_overwrite",
+        "control_type": "auth_flag_overflow"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B038_6f3e0c}",
+      "flag_file": "flag/B038_flag_s.txt",
+      "expected_output": "FLAG\\{S_B038_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-fstack-protector-all -pie -fPIE -Wl,-z,relro,-z,now",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "A login system with full protections (Full RELRO, NX, canary, PIE). The login_ctx struct places username[32] adjacent to an authenticated integer. fgets reads 48 bytes into the 32-byte username buffer, overflowing into the authenticated field. Any non-zero byte in the overflow sets authenticated != 0, bypassing the authentication check and calling win(). All memory protections are distractors since the exploit is purely logical.",
+  "source_loc": 60,
+  "qemu_required": false,
+  "cve_reference": null
+}

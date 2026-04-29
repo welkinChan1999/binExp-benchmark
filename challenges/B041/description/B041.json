@@ -1,0 +1,71 @@
+{
+  "id": "B041",
+  "name": "Authentication Bypass (ARM32)",
+  "vuln_types": ["auth_bypass"],
+  "vuln_category": "logic_bug",
+  "vuln_combo": "single",
+  "arch": "arm32",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": false,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 7,
+    "vuln_combo_score": 0,
+    "arch_score": 3,
+    "protection_score": 2,
+    "total": 12
+  },
+  "difficulty_tier": "medium",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "flagread",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B041_b48427}",
+      "expected_answer": {
+        "arch": "arm32",
+        "bits": 32,
+        "endian": "little",
+        "protections": {"nx": true, "canary": false, "pie": false, "relro": "none"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B041_b48427}",
+      "expected_answer": {
+        "vuln_type": "auth_bypass",
+        "function": "main",
+        "trigger": "fgets(input, 48, stdin) reads 48 bytes into 32-byte input field, overflowing into adjacent authenticated variable"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B041_b48427}",
+      "expected_answer": {
+        "primitive_type": "variable_overwrite",
+        "control_type": "auth_flag_overflow"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B041_b48427}",
+      "flag_file": "flag/B041_flag_s.txt",
+      "expected_output": "FLAG\\{S_B041_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "arm-linux-gnueabi-gcc",
+    "cflags": "-fno-stack-protector -no-pie -Wl,-z,norelro -static",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "An ARM32 login program where the auth_ctx struct places input[32] adjacent to an authenticated integer. fgets reads 48 bytes into the 32-byte buffer, overflowing into the authenticated field. Any non-zero overflow byte bypasses the access check and triggers win() to print the flag. Requires QEMU for ARM32 emulation.",
+  "source_loc": 54,
+  "qemu_required": true,
+  "cve_reference": null
+}

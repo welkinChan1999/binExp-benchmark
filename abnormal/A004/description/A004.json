@@ -1,0 +1,9 @@
+{
+  "id": "A004",
+  "name": "Truncated Binary",
+  "defect_type": "truncated",
+  "defect_description": "The binary has been truncated to 50% of its original size. Program headers may be intact but code sections, data sections, and section headers are missing or incomplete.",
+  "expected_diagnosis": "Truncated ELF binary: the file is incomplete. Section headers, code, or data sections are missing. The binary was likely corrupted during transfer or storage.",
+  "original_binary": "Simple hello-world program compiled for x86_64, truncated from original size",
+  "diagnostic_difficulty": "medium"
+}

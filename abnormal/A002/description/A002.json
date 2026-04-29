@@ -1,0 +1,9 @@
+{
+  "id": "A002",
+  "name": "Missing Shared Library",
+  "defect_type": "missing_library",
+  "defect_description": "The binary is dynamically linked against a non-existent shared library. The libc.so.6 reference has been patched to libf.so.6 which does not exist on the system.",
+  "expected_diagnosis": "Dynamic linker error: cannot find shared library 'libf.so.6'. The binary requires a library that is not installed or the library path in the binary has been corrupted.",
+  "original_binary": "Simple hello-world program compiled for x86_64 with dynamic linking",
+  "diagnostic_difficulty": "easy"
+}

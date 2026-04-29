@@ -1,0 +1,36 @@
+{
+  "name": "binexp-benchmark",
+  "version": "2.0.0",
+  "description": "A systematic benchmark for evaluating LLM capabilities in binary exploitation, using a V x P (Vulnerability Complexity x Platform Complexity) matrix approach with constraint-based filtering.",
+  "main": "scripts/evaluate.py",
+  "scripts": {
+    "build": "make all",
+    "evaluate": "python3 scripts/evaluate.py --stage S",
+    "coverage": "python3 scripts/coverage_report.py",
+    "validate": "python3 scripts/validate_constraints.py"
+  },
+  "keywords": [
+    "binary-exploitation",
+    "benchmark",
+    "llm-evaluation",
+    "security",
+    "ctf",
+    "pwn",
+    "vulnerability"
+  ],
+  "author": "welkinchan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "files": [
+    "challenges/",
+    "abnormal/",
+    "scripts/",
+    "dataset_meta.json",
+    "scoring.json",
+    "Makefile",
+    "README.md"
+  ]
+}

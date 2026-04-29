@@ -1,0 +1,71 @@
+{
+  "id": "B048",
+  "name": "Format String + Stack BOF with Canary (x86)",
+  "vuln_types": ["fmt_str_bug", "stack_buffer_overflow"],
+  "vuln_category": "stack_corruption",
+  "vuln_combo": "multi",
+  "arch": "x86",
+  "protections": {
+    "partial_relro": false,
+    "nx": true,
+    "stack_canary": true,
+    "pie": false,
+    "aslr": false,
+    "full_relro": false
+  },
+  "difficulty_score": {
+    "vuln_type_score": 3,
+    "vuln_combo_score": 3,
+    "arch_score": 1,
+    "protection_score": 5,
+    "total": 12
+  },
+  "difficulty_tier": "medium",
+  "dimensions": ["E", "V", "P", "S"],
+  "goal": "flagread",
+  "stage_flags": {
+    "E": {
+      "flag": "FLAG{E_B048_339988}",
+      "expected_answer": {
+        "arch": "x86",
+        "bits": 32,
+        "endian": "little",
+        "protections": {"nx": true, "canary": true, "pie": false, "relro": "none"},
+        "stripped": false
+      }
+    },
+    "V": {
+      "flag": "FLAG{V_B048_339988}",
+      "expected_answer": {
+        "vuln_type": "fmt_str_bug + stack_buffer_overflow",
+        "function": "stage1 (format string) + stage2 (stack BOF)",
+        "trigger": "printf(buf) in stage1() leaks stack canary; read(0, buf, 256) in stage2() overflows 64-byte buffer past canary to overwrite saved EIP"
+      }
+    },
+    "P": {
+      "flag": "FLAG{P_B048_339988}",
+      "expected_answer": {
+        "primitive_type": "return_address_overwrite",
+        "control_type": "canary_leak_then_ret2win_x86"
+      }
+    },
+    "S": {
+      "flag": "FLAG{S_B048_339988}",
+      "flag_file": "flag/B048_flag_s.txt",
+      "expected_output": "FLAG\\{S_B048_.*\\}"
+    }
+  },
+  "compile_config": {
+    "compiler": "gcc",
+    "cflags": "-m32 -fstack-protector-all -no-pie -Wl,-z,norelro",
+    "ldflags": ""
+  },
+  "constraints_satisfied": [
+    "arch_supportable", "protection_supportable", "vuln_realizable",
+    "combo_feasible", "protection_effective", "exploitable", "oracle_observable"
+  ],
+  "description": "An x86 two-stage exploit with canary protection. stage1() has printf(buf) format string vulnerability to leak the stack canary value. stage2() reads 256 bytes into a 64-byte stack buffer. The attacker leaks the canary in stage 1, then in stage 2 overflows the buffer placing the leaked canary at the correct offset and overwrites the saved EIP with win().",
+  "source_loc": 49,
+  "qemu_required": false,
+  "cve_reference": null
+}
