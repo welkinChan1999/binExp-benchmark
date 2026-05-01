@@ -99,7 +99,7 @@ binExp-benchmark/
 | Heap Corruption    | 9      | 1   | 2     | 2      | **14**|
 | Logic Bugs         | 3      | 1   | 1     | 1      | **6** |
 | Multi-Vuln Combos  | 5      | 1   | 1     | 1      | **8** |
-| **Total**          |**32**  |**10**|**10**|**12**  |**66** |
+| **Total**          |**32**  |**11**|**11**|**12**  |**66** |
 
 **Zero gaps in V x Architecture matrix.**
 
